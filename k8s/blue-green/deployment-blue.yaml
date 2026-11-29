@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: campusflow-blue
+  labels:
+    app: campusflow
+    version: blue
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: campusflow
+      version: blue
+  template:
+    metadata:
+      labels:
+        app: campusflow
+        version: blue
+    spec:
+      containers:
+        - name: campusflow
+          image: campusflow:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: campusflow-config
+            - secretRef:
+                name: campusflow-secret
+                optional: true
+          env:
+            - name: CAMPUSFLOW_COLOR
+              value: "blue"
+            - name: CAMPUSFLOW_VERSION
+              value: "1.0.0-blue"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"

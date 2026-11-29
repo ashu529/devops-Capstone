@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: campusflow-config
+  labels:
+    app: campusflow
+data:
+  FLASK_HOST: "0.0.0.0"
+  FLASK_PORT: "5000"
+  FLASK_DEBUG: "false"
+  CAMPUSFLOW_ENV: "production"
+  CAMPUSFLOW_VERSION: "1.0.0"
+  CAMPUSFLOW_COLOR: "standard"
+  CAMPUSFLOW_DB_PATH: "/app/instance/campusflow.db"
+  CAMPUSFLOW_LOG_DIR: "/app/logs"
+  CAMPUSFLOW_LOG_LEVEL: "INFO"
