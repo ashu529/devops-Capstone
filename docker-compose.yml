@@ -1,0 +1,42 @@
+services:
+  campusflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: campusflow:latest
+    container_name: campusflow-app
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_HOST: 0.0.0.0
+      FLASK_PORT: 5000
+      FLASK_DEBUG: "false"
+      CAMPUSFLOW_ENV: production
+      CAMPUSFLOW_VERSION: ${CAMPUSFLOW_VERSION:-1.0.0}
+      CAMPUSFLOW_COLOR: ${CAMPUSFLOW_COLOR:-standard}
+      CAMPUSFLOW_SECRET_KEY: ${CAMPUSFLOW_SECRET_KEY:-}
+      CAMPUSFLOW_DB_PATH: /app/instance/campusflow.db
+      CAMPUSFLOW_LOG_DIR: /app/logs
+      CAMPUSFLOW_LOG_LEVEL: ${CAMPUSFLOW_LOG_LEVEL:-INFO}
+    volumes:
+      - campusflow_data:/app/instance
+      - campusflow_logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  campusflow_data:
+    driver: local
+  campusflow_logs:
+    driver: local

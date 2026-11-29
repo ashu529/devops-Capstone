@@ -1,0 +1,17 @@
+.git/
+.gitignore
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+instance/
+logs/
+docs/
+tests/
+infra/
+k8s/
+.github/
+README.md
+pytest.ini
