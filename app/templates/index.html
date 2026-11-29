@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — CampusFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Academic Task Overview</h1>
+        <p class="text-muted mb-0">Plan assignments, track deadlines, and stay ahead of coursework.</p>
+    </div>
+    <div class="text-md-end">
+        <span class="badge text-bg-light border text-secondary px-3 py-2 rounded-pill">
+            <i class="bi bi-calendar3 me-1"></i>Today: {{ today_iso }}
+        </span>
+    </div>
+</div>
+
+<!-- Summary Metric Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="cf-card cf-stat-card cf-stat-total p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="text-muted small fw-medium text-uppercase">Total Tasks</span>
+                    <div class="cf-stat-value mt-1" data-stat="total">{{ stats.total }}</div>
+                </div>
+                <span class="cf-stat-icon bg-primary-subtle text-primary">
+                    <i class="bi bi-list-task"></i>
+                </span>
+            </div>
+            <div class="text-muted small mt-2">All tracked coursework</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="cf-card cf-stat-card cf-stat-pending p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="text-muted small fw-medium text-uppercase">Pending</span>
+                    <div class="cf-stat-value mt-1 text-warning-emphasis" data-stat="pending">{{ stats.pending }}</div>
+                </div>
+                <span class="cf-stat-icon bg-warning-subtle text-warning-emphasis">
+                    <i class="bi bi-hourglass-split"></i>
+                </span>
+            </div>
+            <div class="text-muted small mt-2">
+                {% if stats.in_progress > 0 %}
+                    + {{ stats.in_progress }} in progress
+                {% else %}
+                    Awaiting action
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="cf-card cf-stat-card cf-stat-completed p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="text-muted small fw-medium text-uppercase">Completed</span>
+                    <div class="cf-stat-value mt-1 text-success" data-stat="completed">{{ stats.completed }}</div>
+                </div>
+                <span class="cf-stat-icon bg-success-subtle text-success">
+                    <i class="bi bi-check2-circle"></i>
+                </span>
+            </div>
+            <div class="text-muted small mt-2">
+                {% if stats.total > 0 %}
+                    {{ ((stats.completed * 100) // stats.total) }}% completion rate
+                {% else %}
+                    0% completion rate
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="cf-card cf-stat-card cf-stat-overdue p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="text-muted small fw-medium text-uppercase">Overdue</span>
+                    <div class="cf-stat-value mt-1 text-danger" data-stat="overdue">{{ stats.overdue }}</div>
+                </div>
+                <span class="cf-stat-icon bg-danger-subtle text-danger">
+                    <i class="bi bi-exclamation-circle"></i>
+                </span>
+            </div>
+            <div class="text-muted small mt-2">Past deadline &amp; open</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 align-items-start">
+    <!-- Create Task Panel -->
+    <div class="col-lg-4">
+        <div class="cf-card p-4 cf-sticky-form">
+            <h2 class="h5 fw-semibold mb-3">
+                <i class="bi bi-plus-circle text-primary me-2"></i>Add New Task
+            </h2>
+            <form method="post" action="{{ url_for('main.add_task') }}" novalidate>
+                {% set form_id_prefix = 'create' %}
+                {% include "_task_form_fields.html" %}
+                <button type="submit" class="btn cf-btn-primary w-100 fw-medium">
+                    <i class="bi bi-plus-lg me-1"></i>Create Task
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Filters & Task List -->
+    <div class="col-lg-8">
+        <div class="cf-card p-3 mb-3">
+            <form method="get" action="{{ url_for('main.index') }}" class="row g-2 align-items-end">
+                <div class="col-sm-4 col-md-3">
+                    <label for="filter_status" class="form-label small fw-medium text-muted mb-1">Status</label>
+                    <select id="filter_status" name="status" class="form-select form-select-sm">
+                        {% for s in status_filters %}
+                            <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-sm-4 col-md-3">
+                    <label for="filter_priority" class="form-label small fw-medium text-muted mb-1">Priority</label>
+                    <select id="filter_priority" name="priority" class="form-select form-select-sm">
+                        {% for p in priority_filters %}
+                            <option value="{{ p }}" {% if filters.priority == p %}selected{% endif %}>{{ p }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-sm-4 col-md-4">
+                    <label for="filter_q" class="form-label small fw-medium text-muted mb-1">Search</label>
+                    <input
+                        type="search"
+                        id="filter_q"
+                        name="q"
+                        class="form-control form-control-sm"
+                        placeholder="Title or keyword..."
+                        value="{{ filters.q }}"
+                    >
+                </div>
+                <div class="col-12 col-md-2 d-flex gap-1">
+                    <button type="submit" class="btn btn-sm cf-btn-primary flex-grow-1">Filter</button>
+                    <a href="{{ url_for('main.index') }}" class="btn btn-sm btn-outline-secondary" title="Reset filters">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+            <h2 class="h5 fw-semibold mb-0">
+                Tasks
+                <span class="badge rounded-pill text-bg-secondary ms-1">{{ tasks | length }}</span>
+            </h2>
+            {% if filters.status != 'All' or filters.priority != 'All' or filters.q %}
+                <span class="small text-muted">
+                    Filtered view
+                    {% if filters.status != 'All' %}&middot; Status: <strong>{{ filters.status }}</strong>{% endif %}
+                    {% if filters.priority != 'All' %}&middot; Priority: <strong>{{ filters.priority }}</strong>{% endif %}
+                </span>
+            {% endif %}
+        </div>
+
+        {% if tasks %}
+            <div class="d-flex flex-column gap-3">
+                {% for task in tasks %}
+                    {% set priority_cls = 'cf-badge-priority-' ~ task.priority.lower() %}
+                    {% set status_cls = 'cf-badge-status-' ~ task.status.lower().replace(' ', '-') %}
+                    <article class="cf-task-item p-3 {% if task.is_overdue %}cf-task-overdue{% elif task.status == 'Completed' %}cf-task-completed{% endif %}">
+                        <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+                            <div class="flex-grow-1">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                    <h3 class="h6 fw-semibold mb-0 cf-task-title">
+                                        <a href="{{ url_for('main.view_task', task_id=task.id) }}" class="text-decoration-none text-reset">
+                                            {{ task.title }}
+                                        </a>
+                                    </h3>
+                                    <span class="badge rounded-pill {{ priority_cls }}">{{ task.priority }} Priority</span>
+                                    <span class="badge rounded-pill {{ status_cls }}">{{ task.status }}</span>
+                                    {% if task.is_overdue %}
+                                        <span class="badge rounded-pill text-bg-danger">
+                                            <i class="bi bi-clock-history me-1"></i>Overdue
+                                        </span>
+                                    {% elif task.is_due_today %}
+                                        <span class="badge rounded-pill text-bg-warning">Due Today</span>
+                                    {% endif %}
+                                </div>
+
+                                {% if task.description %}
+                                    <p class="text-muted small mb-2">{{ task.description }}</p>
+                                {% else %}
+                                    <p class="text-muted small fst-italic mb-2">No description provided.</p>
+                                {% endif %}
+
+                                <div class="small text-muted d-flex flex-wrap gap-3">
+                                    <span>
+                                        <i class="bi bi-calendar-event me-1"></i>Deadline:
+                                        <strong class="{% if task.is_overdue %}text-danger{% endif %}">{{ task.deadline }}</strong>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-row flex-md-column justify-content-end align-items-md-end gap-2 flex-shrink-0">
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Task actions">
+                                    {% if task.status != 'Completed' %}
+                                        <form method="post" action="{{ url_for('main.change_task_status', task_id=task.id) }}" class="d-inline">
+                                            <input type="hidden" name="status" value="Completed">
+                                            <input type="hidden" name="next" value="{{ request.full_path if request.query_string else url_for('main.index') }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-success" title="Mark as Completed">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <form method="post" action="{{ url_for('main.change_task_status', task_id=task.id) }}" class="d-inline">
+                                            <input type="hidden" name="status" value="Pending">
+                                            <input type="hidden" name="next" value="{{ request.full_path if request.query_string else url_for('main.index') }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary" title="Reopen as Pending">
+                                                <i class="bi bi-arrow-repeat"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+
+                                    <a href="{{ url_for('main.view_task', task_id=task.id) }}" class="btn btn-sm btn-outline-secondary" title="View task">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('main.edit_task', task_id=task.id) }}" class="btn btn-sm btn-outline-primary" title="Edit task">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form
+                                        method="post"
+                                        action="{{ url_for('main.remove_task', task_id=task.id) }}"
+                                        class="d-inline"
+                                        onsubmit="return confirm('Delete this task?');"
+                                    >
+                                        <input type="hidden" name="next" value="{{ request.full_path if request.query_string else url_for('main.index') }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete task">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="cf-card p-5 text-center">
+                <div class="fs-1 text-muted mb-2"><i class="bi bi-inbox"></i></div>
+                <h3 class="h6 fw-semibold">No tasks found</h3>
+                <p class="text-muted small mb-3">
+                    {% if filters.status != 'All' or filters.priority != 'All' or filters.q %}
+                        No tasks match the selected filters. Try clearing your filters or adding a new task.
+                    {% else %}
+                        Your task list is empty. Use the form to add your first assignment, lab, or study goal.
+                    {% endif %}
+                </p>
+                {% if filters.status != 'All' or filters.priority != 'All' or filters.q %}
+                    <a href="{{ url_for('main.index') }}" class="btn btn-sm btn-outline-primary">Clear Filters</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

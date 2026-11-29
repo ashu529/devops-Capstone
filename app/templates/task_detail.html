@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}{{ task.title }} — CampusFlow{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-3 d-flex justify-content-between align-items-center">
+            <a href="{{ url_for('main.index') }}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+            </a>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('main.edit_task', task_id=task.id) }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-pencil me-1"></i>Edit Task
+                </a>
+                <form
+                    method="post"
+                    action="{{ url_for('main.remove_task', task_id=task.id) }}"
+                    onsubmit="return confirm('Delete this task?');"
+                >
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-trash me-1"></i>Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="cf-card p-4">
+            {% set priority_cls = 'cf-badge-priority-' ~ task.priority.lower() %}
+            {% set status_cls = 'cf-badge-status-' ~ task.status.lower().replace(' ', '-') %}
+
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <span class="badge rounded-pill {{ priority_cls }}">{{ task.priority }} Priority</span>
+                <span class="badge rounded-pill {{ status_cls }}">{{ task.status }}</span>
+                {% if task.is_overdue %}
+                    <span class="badge rounded-pill text-bg-danger">Overdue</span>
+                {% elif task.is_due_today %}
+                    <span class="badge rounded-pill text-bg-warning">Due Today</span>
+                {% endif %}
+            </div>
+
+            <h1 class="h3 fw-bold mb-3">{{ task.title }}</h1>
+
+            <div class="mb-4">
+                <h2 class="h6 text-uppercase text-muted small fw-semibold">Description</h2>
+                {% if task.description %}
+                    <p class="mb-0" style="white-space: pre-line;">{{ task.description }}</p>
+                {% else %}
+                    <p class="text-muted fst-italic mb-0">No description provided.</p>
+                {% endif %}
+            </div>
+
+            <div class="row g-3 border-top pt-3 small text-muted">
+                <div class="col-sm-4">
+                    <div class="fw-semibold text-dark">Deadline</div>
+                    <div>{{ task.deadline }}</div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="fw-semibold text-dark">Created At (UTC)</div>
+                    <div>{{ task.created_at }}</div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="fw-semibold text-dark">Updated At (UTC)</div>
+                    <div>{{ task.updated_at }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

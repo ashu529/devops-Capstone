@@ -1,0 +1,194 @@
+/* CampusFlow custom styles layered on top of Bootstrap 5 */
+
+:root {
+    --cf-bg: #f4f7fb;
+    --cf-surface: #ffffff;
+    --cf-border: #e2e8f0;
+    --cf-text: #0f172a;
+    --cf-muted: #64748b;
+    --cf-primary: #4f46e5;
+    --cf-primary-dark: #4338ca;
+    --cf-success: #10b981;
+    --cf-warning: #f59e0b;
+    --cf-danger: #ef4444;
+    --cf-info: #0ea5e9;
+}
+
+body {
+    background-color: var(--cf-bg);
+    color: var(--cf-text);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+.cf-navbar {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4338ca 100%);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+}
+
+.cf-brand-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.cf-card {
+    background-color: var(--cf-surface);
+    border: 1px solid var(--cf-border);
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.cf-stat-card {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cf-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+.cf-stat-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+}
+
+.cf-stat-total::before {
+    background-color: var(--cf-primary);
+}
+
+.cf-stat-pending::before {
+    background-color: var(--cf-warning);
+}
+
+.cf-stat-completed::before {
+    background-color: var(--cf-success);
+}
+
+.cf-stat-overdue::before {
+    background-color: var(--cf-danger);
+}
+
+.cf-stat-value {
+    font-size: 1.85rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+.cf-stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.cf-btn-primary {
+    background-color: var(--cf-primary);
+    border-color: var(--cf-primary);
+    color: #ffffff;
+}
+
+.cf-btn-primary:hover,
+.cf-btn-primary:focus {
+    background-color: var(--cf-primary-dark);
+    border-color: var(--cf-primary-dark);
+    color: #ffffff;
+}
+
+.cf-task-item {
+    border: 1px solid var(--cf-border);
+    border-radius: 12px;
+    background-color: var(--cf-surface);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cf-task-item:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.cf-task-overdue {
+    border-left: 4px solid var(--cf-danger);
+    background-color: #fffafa;
+}
+
+.cf-task-completed {
+    opacity: 0.84;
+    background-color: #f8fafc;
+}
+
+.cf-task-completed .cf-task-title {
+    text-decoration: line-through;
+    color: var(--cf-muted);
+}
+
+.cf-badge-priority-high {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.cf-badge-priority-medium {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+
+.cf-badge-priority-low {
+    background-color: #e0f2fe;
+    color: #0369a1;
+}
+
+.cf-badge-status-pending {
+    background-color: #fef9c3;
+    color: #854d0e;
+}
+
+.cf-badge-status-in-progress {
+    background-color: #e0e7ff;
+    color: #3730a3;
+}
+
+.cf-badge-status-completed {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.cf-sticky-form {
+    position: sticky;
+    top: 1.25rem;
+}
+
+@media (max-width: 991.98px) {
+    .cf-sticky-form {
+        position: static;
+    }
+}
+
+.cf-footer {
+    border-top: 1px solid var(--cf-border);
+    background-color: var(--cf-surface);
+    color: var(--cf-muted);
+    font-size: 0.875rem;
+}

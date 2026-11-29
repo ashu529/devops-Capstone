@@ -1,0 +1,39 @@
+# Python virtual environment and bytecode
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Flask instance data and SQLite databases
+instance/
+*.db
+*.sqlite3
+
+# Application logs
+logs/
+*.log
+
+# Testing and coverage artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Terraform state and provider cache
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# IDE and OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
