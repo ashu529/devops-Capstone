@@ -180,7 +180,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     title       TEXT NOT NULL,
     description TEXT NOT NULL DEFAULT '',
     deadline    TEXT NOT NULL,
-    priority    TEXT NOT KEY CHECK (priority IN ('High', 'Medium', 'Low')),
+    priority    TEXT NOT NULL CHECK (priority IN ('High', 'Medium', 'Low')),
     status      TEXT NOT NULL CHECK (status IN ('Pending', 'In Progress', 'Completed')),
     created_at  TEXT NOT NULL,  -- UTC ISO-8601
     updated_at  TEXT NOT NULL   -- UTC ISO-8601
@@ -443,9 +443,11 @@ tests/test_app.py::test_config_max_content_length_set               PASSED
 20 passed in 2.03s
 ```
 
-### Docker Build Status
+### Docker, Monitoring & CI/CD Verification Status
 
-Docker Desktop was installed and running during development. The Docker image build was **attempted but the Docker Desktop Linux engine was not fully started** during automated verification. The `Dockerfile` syntax, `.dockerignore`, and `docker-compose.yml` have been validated by file review. The CI/CD workflow (`ci.yml`) includes a full build + smoke-test step that will execute on GitHub Actions (Ubuntu runner with Docker available).
+- **Docker Container (`campusflow-app`):** Verified running and healthy (`Up`, port `5000`), validated via `docker compose config -q`, `GET /health` (`200`), `GET /metrics` (`200`), response security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), container stdout logs (`docker logs`), and rotating file log (`/app/logs/campusflow.log`).
+- **GitHub Actions CI/CD:** Workflow `.github/workflows/ci.yml` passed both `test` and `docker-build` jobs on GitHub Actions (`docs/evidence/06-cicd/github-action-success.png`), and action versions were updated to Node 24-compatible major releases (`actions/checkout@v6`, `actions/setup-python@v7`, `docker/setup-buildx-action@v4`, `docker/build-push-action@v7`).
+- **Kubernetes & Terraform:** Kubernetes manifests (`k8s/base/`, `k8s/blue-green/`) and Terraform files (`infra/terraform/`) were reviewed and validated structurally, and `infra/scripts/setup.ps1` / `teardown.ps1` passed PowerShell parser validation (`0` syntax errors). Live Kubernetes deployment and `terraform validate`/`apply` could not be executed locally because no Kubernetes cluster is configured (`kubectl config get-contexts` is empty) and `terraform` CLI is not installed.
 
 ---
 
@@ -464,13 +466,15 @@ See `docs/evidence/` for screenshots. The evidence checklist (`docs/evidence/CHE
 | `07-deployment` | Kubernetes pods, service, port-forward |
 | `08-monitoring-security` | /health JSON, /metrics JSON, docker logs |
 
+Currently captured screenshots in `docs/evidence/`: `02-application/` (4 files), `04-testing/01-pytest-result.png`, `05-docker/docker-health-check.png`, `05-docker/dockerized-dashboard.png`, `06-cicd/github-action-success.png`, and `08-monitoring-security/health-check.png`.
+
 ---
 
 ## 18. Challenges and Solutions
 
 | Challenge | Solution |
 |-----------|----------|
-| Docker Desktop Linux engine not auto-started in sandbox | Documented as manual prerequisite; CI/CD workflow runs on GitHub's Ubuntu runner where Docker is always available |
+| Docker Desktop Linux engine initially stopped during early automated runs | Started Docker Desktop and verified `campusflow-app` running healthy on port 5000; CI/CD also builds and smoke-tests the image on `ubuntu-latest` |
 | Terraform not installed on development machine | Provided complete Terraform config ready to run; documented PowerShell scripts as the alternative for environments without Terraform |
 | GitHub CLI (`gh`) not available | Used `git` directly with HTTPS remote for all version control operations |
 | SQLite persistence across container restarts | Named Docker volume (`campusflow_data`) mounted at `/app/instance` |

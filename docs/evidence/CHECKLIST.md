@@ -65,8 +65,8 @@ D:\Project\CampusFlow\.venv\Scripts\pytest.exe -v
 |---|-----------|--------|
 | 1 | `docker build -t campusflow:latest .` output (successful build, layer by layer) | ⬜ Pending |
 | 2 | `docker compose up -d --build` output | ⬜ Pending |
-| 3 | `docker ps` showing `campusflow-app` container running and health=healthy | ⬜ Pending |
-| 4 | App running in browser via Docker (`http://127.0.0.1:5000`) | ⬜ Pending |
+| 3 | ✅ Container `/health` verified (`docker-health-check.png`) | ✅ Done |
+| 4 | ✅ App running in browser via Docker (`dockerized-dashboard.png`) | ✅ Done |
 | 5 | `docker compose logs campusflow` showing startup log lines | ⬜ Pending |
 | 6 | `docker volume ls` showing `campusflow_data` volume | ⬜ Pending |
 
@@ -86,7 +86,7 @@ docker volume ls
 | # | Screenshot | Status |
 |---|-----------|--------|
 | 1 | GitHub Actions tab showing workflow runs list | ⬜ Pending |
-| 2 | A green (passing) CI run — both `test` and `docker-build` jobs green | ⬜ Pending |
+| 2 | ✅ Green (passing) CI run — both `test` and `docker-build` jobs green (`github-action-success.png`) | ✅ Done |
 | 3 | `test` job expanded showing all 20 pytest tests passing | ⬜ Pending |
 | 4 | `docker-build` job expanded showing build steps and smoke-test curl output | ⬜ Pending |
 
@@ -131,8 +131,8 @@ docker volume ls
 | 02 Application | 8 | 4 | 4 |
 | 03 GitHub | 5 | 0 | 5 |
 | 04 Testing | 2 | 1 | 1 |
-| 05 Docker | 6 | 0 | 6 |
-| 06 CI/CD | 4 | 0 | 4 |
+| 05 Docker | 6 | 2 | 4 |
+| 06 CI/CD | 4 | 1 | 3 |
 | 07 Kubernetes | 6 | 0 | 6 |
 | 08 Monitoring/Security | 7 | 1 | 6 |
-| **Total** | **43** | **6** | **37** |
+| **Total** | **43** | **9** | **34** |

@@ -189,7 +189,7 @@ See [`k8s/blue-green/README.md`](k8s/blue-green/README.md) for step-by-step inst
 
 ```powershell
 cd infra/terraform
-$env:TF_VAR_secret_key = & ..\..\  .venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))"
+$env:TF_VAR_secret_key = & ..\..\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))"
 terraform init
 terraform apply -auto-approve
 terraform destroy -auto-approve  # teardown
